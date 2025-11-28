@@ -1,0 +1,25 @@
+steps:
+# 步骤 1: 构建 Docker 镜像并推送到 Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/$PROJECT_ID/chirper-app:$COMMIT_SHA', '.']
+  id: Build
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/$PROJECT_ID/chirper-app:$COMMIT_SHA']
+  id: Push
+
+# 步骤 2: 部署到 Cloud Run
+- name: 'gcr.io/cloud-builders/gcloud'
+  args:
+    - 'run'
+    - 'deploy'
+    - 'chirper-service' # Cloud Run 服务名称
+    - '--image'
+    - 'gcr.io/$PROJECT_ID/chirper-app:$COMMIT_SHA'
+    - '--region'
+    - 'us-central1' # 替换为你想要的区域
+    - '--platform'
+    - 'managed'
+    - '--allow-unauthenticated' # 根据需要设置是否公开访问
+
+images:
+- 'gcr.io/$PROJECT_ID/chirper-app:$COMMIT_SHA'
